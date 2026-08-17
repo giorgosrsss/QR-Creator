@@ -4,7 +4,7 @@ A client-side QR code generator and scanner that runs entirely in the browser. P
 
 No build step, no dependencies, no server. Nothing you type or scan leaves your machine.
 
-Live demo: [https://giorgosrsss.github.io/qr-creator/](https://giorgosrsss.github.io/qr-creator/)
+Live demo: [https://qr-creator-seven-alpha.vercel.app/](https://qr-creator-seven-alpha.vercel.app/)
 
 ---
 

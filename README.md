@@ -1,5 +1,7 @@
 # QR Creator
 
+> 🚀 **Live Demo**: [https://giorgosrsss.github.io/qr-creator/](https://giorgosrsss.github.io/qr-creator/)
+
 A fast, private, and fully customizable QR code generator and scanner that runs entirely in your browser. Point it at any link, create Wi-Fi access cards, vCards, emails, phone links, or batch-generate codes in bulk.
 
 **No build step. Zero dependencies. No server. 100% offline-capable.**

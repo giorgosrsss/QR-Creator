@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QR Creator</title>
+<meta name="description" content="Make a QR code for any link, text, Wi-Fi network, contact card or email address. Runs entirely in your browser.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0c0c0d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23c9f24d'/><path d='M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h1.5v1.5H9zM11.5 10.5H13V12h-1.5zM9 12h1.5v1H9z' fill='%230c0c0d'/></svg>">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<!-- Icon sprite. Geometry from Tabler Icons (MIT), inlined so the page has no network deps. -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <g id="i-link"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></g>
+    <g id="i-text"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h14"/></g>
+    <g id="i-wifi"><path d="M12 18l.01 0"/><path d="M9.172 15.172a4 4 0 0 1 5.656 0"/><path d="M6.343 12.343a8 8 0 0 1 11.314 0"/><path d="M3.515 9.515c4.686 -4.687 12.284 -4.687 17 0"/></g>
+    <g id="i-mail"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/><path d="M3 7l9 6l9 -6"/></g>
+    <g id="i-phone"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/></g>
+    <g id="i-contact"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/><path d="M12 11a2 2 0 1 0 0 -4a2 2 0 0 0 0 4"/><path d="M9 17v-1a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v1"/></g>
+    <g id="i-download"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4v12"/></g>
+    <g id="i-copy"><path d="M8 10a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z"/><path d="M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2"/></g>
+    <g id="i-check"><path d="M5 12l5 5l10 -10"/></g>
+    <g id="i-image"><path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/></g>
+    <g id="i-x"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></g>
+    <g id="i-sun"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0 -8"/><path d="M3 12h1M12 3v1M20 12h1M12 20v1M5.6 5.6l.7 .7M18.4 5.6l-.7 .7M17.7 17.7l.7 .7M6.3 17.7l-.7 .7"/></g>
+    <g id="i-moon"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></g>
+    <g id="i-github"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></g>
+    <g id="i-warning"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/></g>
+    <g id="i-scan"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/><path d="M5 12h14"/></g>
+    <g id="i-stack"><path d="M12 4l-8 4l8 4l8 -4z"/><path d="M4 12l8 4l8 -4"/><path d="M4 16l8 4l8 -4"/></g>
+    <g id="i-share"><path d="M6 12a3 3 0 1 0 0 -.01"/><path d="M18 6a3 3 0 1 0 0 -.01"/><path d="M18 18a3 3 0 1 0 0 -.01"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></g>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <a class="wordmark" href="./" aria-label="QR Creator home">
+    <span class="wordmark__mark" aria-hidden="true"></span>
+    <span class="wordmark__text">QR Creator</span>
+  </a>
+  <div class="topbar__actions">
+    <button type="button" class="iconbtn" id="scan-open" aria-label="Read a code with the camera">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-scan"></use></svg>
+    </button>
+    <button type="button" class="iconbtn" id="theme-toggle" aria-label="Switch to light theme">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"></use></svg>
+    </button>
+    <!-- Point this at your own repo once it is up. -->
+    <a class="iconbtn" href="https://github.com/giorgosrsss/qr-creator" target="_blank" rel="noopener noreferrer" aria-label="Source on GitHub">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"></use></svg>
+    </a>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <!-- Controls come first in the DOM so desktop tab order runs left to right.
+       On narrow screens CSS lifts the preview above them. -->
+  <div class="controls">
+
+    <section class="panel" aria-labelledby="h-content">
+      <h2 class="panel__title" id="h-content">Content</h2>
+
+      <fieldset class="segmented" id="kind">
+        <legend class="sr-only">What the code should contain</legend>
+        <label><input type="radio" name="kind" value="link" checked>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"></use></svg><span>Link</span></label>
+        <label><input type="radio" name="kind" value="text">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-text"></use></svg><span>Text</span></label>
+        <label><input type="radio" name="kind" value="wifi">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wifi"></use></svg><span>Wi-Fi</span></label>
+        <label><input type="radio" name="kind" value="email">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"></use></svg><span>Email</span></label>
+        <label><input type="radio" name="kind" value="phone">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"></use></svg><span>Phone</span></label>
+        <label><input type="radio" name="kind" value="vcard">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-contact"></use></svg><span>Contact</span></label>
+        <label><input type="radio" name="kind" value="batch">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-stack"></use></svg><span>Batch</span></label>
+      </fieldset>
+
+      <div class="pane" data-pane="link">
+        <div class="field">
+          <label for="in-url">URL</label>
+          <input type="text" id="in-url" placeholder="github.com/your-name" spellcheck="false"
+                 autocapitalize="off" autocorrect="off" value="https://github.com/">
+          <p class="hint">No scheme gets https:// added automatically.</p>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="text" hidden>
+        <div class="field">
+          <label for="in-text">Text</label>
+          <textarea id="in-text" rows="4" placeholder="Anything you want the camera to read back"></textarea>
+          <p class="counter" id="text-counter">
+            <span id="text-words">0 words</span>
+            <span id="text-chars">0 / 0</span>
+          </p>
+          <p class="hint" id="text-limits"></p>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="wifi" hidden>
+        <div class="field">
+          <label for="in-ssid">Network name</label>
+          <input type="text" id="in-ssid" placeholder="Network SSID" spellcheck="false" autocapitalize="off">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="in-wifipass">Password</label>
+            <input type="text" id="in-wifipass" placeholder="Leave empty if open" spellcheck="false" autocapitalize="off">
+          </div>
+          <div class="field field--narrow">
+            <label for="in-wifisec">Security</label>
+            <select id="in-wifisec">
+              <option value="WPA" selected>WPA/WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">None</option>
+            </select>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="in-wifihidden"><span>Hidden network</span></label>
+      </div>
+
+      <div class="pane" data-pane="email" hidden>
+        <div class="field">
+          <label for="in-email">Address</label>
+          <input type="text" id="in-email" placeholder="you@example.com" spellcheck="false" autocapitalize="off">
+        </div>
+        <div class="field">
+          <label for="in-subject">Subject</label>
+          <input type="text" id="in-subject" placeholder="Optional">
+        </div>
+        <div class="field">
+          <label for="in-body">Message</label>
+          <textarea id="in-body" rows="3" placeholder="Optional"></textarea>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="phone" hidden>
+        <div class="row">
+          <div class="field">
+            <label for="in-phone">Number</label>
+            <input type="text" id="in-phone" placeholder="+30 210 123 4567" spellcheck="false" autocapitalize="off">
+          </div>
+          <div class="field field--narrow">
+            <label for="in-phonemode">Action</label>
+            <select id="in-phonemode">
+              <option value="tel" selected>Start a call</option>
+              <option value="sms">Write a text</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="sms-body-field" hidden>
+          <label for="in-smsbody">Message</label>
+          <textarea id="in-smsbody" rows="2" placeholder="Optional, pre-filled in the message"></textarea>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="vcard" hidden>
+        <div class="row">
+          <div class="field">
+            <label for="in-vfirst">First name</label>
+            <input type="text" id="in-vfirst" placeholder="Giorgos">
+          </div>
+          <div class="field">
+            <label for="in-vlast">Last name</label>
+            <input type="text" id="in-vlast" placeholder="Papadakis">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="in-vphone">Phone</label>
+            <input type="text" id="in-vphone" placeholder="+30 694 000 0000" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="in-vemail">Email</label>
+            <input type="text" id="in-vemail" placeholder="you@example.com" spellcheck="false" autocapitalize="off">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="in-vorg">Company</label>
+            <input type="text" id="in-vorg" placeholder="Optional">
+          </div>
+          <div class="field">
+            <label for="in-vurl">Website</label>
+            <input type="text" id="in-vurl" placeholder="Optional" spellcheck="false" autocapitalize="off">
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="batch" hidden>
+        <div class="field">
+          <label for="in-batch">One entry per line</label>
+          <textarea id="in-batch" rows="6" spellcheck="false" autocapitalize="off"
+            placeholder="github.com/your-name&#10;github.com/your-name/first-repo&#10;github.com/your-name/second-repo"></textarea>
+          <p class="counter"><span id="batch-count">0 entries</span></p>
+        </div>
+        <div class="field field--narrow">
+          <label for="in-batchmode">Read lines as</label>
+          <select id="in-batchmode">
+            <option value="link" selected>Links</option>
+            <option value="text">Plain text</option>
+          </select>
+        </div>
+        <p class="hint">The preview shows the first entry. Every entry uses the appearance and
+          error correction settings below, and the download is a ZIP of PNGs named after each one.
+          Anything too long to encode is skipped and counted.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-style">
+      <h2 class="panel__title" id="h-style">Appearance</h2>
+
+      <div class="row">
+        <div class="field">
+          <label for="in-fg">Code colour</label>
+          <div class="colorfield">
+            <input type="color" id="in-fg" value="#0c0c0d">
+            <input type="text" id="in-fg-hex" class="hexinput" spellcheck="false" aria-label="Code colour hex value">
+          </div>
+        </div>
+        <div class="field">
+          <label for="in-bg">Background</label>
+          <div class="colorfield">
+            <input type="color" id="in-bg" value="#ffffff">
+            <input type="text" id="in-bg-hex" class="hexinput" spellcheck="false" aria-label="Background colour hex value">
+          </div>
+        </div>
+      </div>
+
+      <label class="check"><input type="checkbox" id="in-gradient"><span>Fade into a second colour</span></label>
+
+      <div class="field" id="gradient-field" hidden>
+        <label for="in-fg2">Second colour</label>
+        <div class="colorfield">
+          <input type="color" id="in-fg2" value="#3f6212">
+          <input type="text" id="in-fg2-hex" class="hexinput" spellcheck="false" aria-label="Second colour hex value">
+        </div>
+      </div>
+
+      <label class="check"><input type="checkbox" id="in-eyetint"><span>Give the corners their own colour</span></label>
+
+      <div class="field" id="eyetint-field" hidden>
+        <label for="in-eyefg">Corner colour</label>
+        <div class="colorfield">
+          <input type="color" id="in-eyefg" value="#5e2018">
+          <input type="text" id="in-eyefg-hex" class="hexinput" spellcheck="false" aria-label="Corner colour hex value">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">Presets</span>
+        <div class="swatches" id="swatches" role="group" aria-label="Colour presets"></div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="in-shape">Modules</label>
+          <select id="in-shape">
+            <option value="square" selected>Square</option>
+            <option value="rounded">Rounded</option>
+            <option value="dot">Dots</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="in-eye">Corners</label>
+          <select id="in-eye">
+            <option value="square" selected>Square</option>
+            <option value="rounded">Rounded</option>
+            <option value="circle">Circle</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="in-quiet">Quiet zone <output for="in-quiet" id="out-quiet">4</output></label>
+        <input type="range" id="in-quiet" min="0" max="10" step="1" value="4">
+        <p class="hint">Blank margin around the code, measured in modules. Scanners want at least 4.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-frame">
+      <h2 class="panel__title" id="h-frame">Frame</h2>
+      <label class="check"><input type="checkbox" id="in-frame"><span>Wrap the code in a labelled frame</span></label>
+      <div class="field" id="frame-field" hidden>
+        <label for="in-caption">Caption</label>
+        <input type="text" id="in-caption" value="SCAN ME" maxlength="28">
+        <p class="hint">Printed under the code in the export. Handy on posters and stickers.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-logo">
+      <h2 class="panel__title" id="h-logo">Logo</h2>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="in-logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="sr-only">
+        <label for="in-logo" class="dropzone__label">
+          <svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"></use></svg>
+          <span class="dropzone__title">Drop an image or browse</span>
+          <span class="dropzone__meta">PNG, JPG, SVG or WebP</span>
+        </label>
+        <div class="logo-loaded" id="logo-loaded" hidden>
+          <img id="logo-thumb" alt="">
+          <div class="logo-loaded__info">
+            <span id="logo-name" class="logo-loaded__name"></span>
+            <span class="logo-loaded__meta">Sitting in the middle of the code</span>
+          </div>
+          <button type="button" class="iconbtn iconbtn--sm" id="logo-clear" aria-label="Remove logo">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field" id="logo-size-field" hidden>
+        <label for="in-logosize">Size <output for="in-logosize" id="out-logosize">22%</output></label>
+        <input type="range" id="in-logosize" min="10" max="32" step="1" value="22">
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-adv">
+      <h2 class="panel__title" id="h-adv">Error correction</h2>
+
+      <fieldset class="segmented segmented--compact" id="ecc">
+        <legend class="sr-only">Error correction level</legend>
+        <label><input type="radio" name="ecc" value="L"><span>L</span></label>
+        <label><input type="radio" name="ecc" value="M" checked><span>M</span></label>
+        <label><input type="radio" name="ecc" value="Q"><span>Q</span></label>
+        <label><input type="radio" name="ecc" value="H"><span>H</span></label>
+      </fieldset>
+      <p class="hint" id="ecc-hint"></p>
+    </section>
+  </div>
+
+  <div class="preview">
+    <div class="preview__sticky">
+      <div class="stage" id="stage">
+        <canvas id="canvas" width="1024" height="1024" role="img" aria-label="QR code preview"></canvas>
+        <div class="stage__empty" id="stage-empty">
+          <svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"></use></svg>
+          <p>Type something and the code appears here.</p>
+        </div>
+      </div>
+
+      <p class="notice notice--error" id="encode-error" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warning"></use></svg>
+        <span id="encode-error-text"></span>
+      </p>
+
+      <p class="notice notice--warn" id="warning" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warning"></use></svg>
+        <span id="warning-text"></span>
+      </p>
+
+      <div class="stats">
+        <dl class="readout">
+          <div><dt>Version</dt><dd id="r-version">-</dd></div>
+          <div><dt>Grid</dt><dd id="r-grid">-</dd></div>
+          <div><dt>Mode</dt><dd id="r-mode">-</dd></div>
+          <div><dt>Capacity</dt><dd id="r-capacity">-</dd></div>
+        </dl>
+        <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
+        <p class="verify" id="verify" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-scan"></use></svg>
+          <span id="verify-text"></span>
+        </p>
+      </div>
+
+      <div class="exports">
+        <div class="field field--inline">
+          <label for="in-size">PNG size</label>
+          <select id="in-size">
+            <option value="256">256 px</option>
+            <option value="512">512 px</option>
+            <option value="1024" selected>1024 px</option>
+            <option value="2048">2048 px</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn--primary btn--wide" id="dl-zip" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-stack"></use></svg>
+          <span>Download every code as a ZIP</span>
+        </button>
+
+        <div class="exports__buttons">
+          <button type="button" class="btn btn--primary" id="dl-png">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+            <span>PNG</span>
+          </button>
+          <button type="button" class="btn" id="dl-svg">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+            <span>SVG</span>
+          </button>
+          <button type="button" class="btn" id="copy-png">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"></use></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn btn--quiet btn--wide" id="share-link">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"></use></svg>
+          <span>Copy a link to these settings</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>Everything happens in this tab. Nothing you type is uploaded anywhere.</p>
+</footer>
+
+<dialog class="scanner" id="scanner" aria-labelledby="scanner-title">
+  <div class="scanner__head">
+    <h2 id="scanner-title">Read a code</h2>
+    <button type="button" class="iconbtn iconbtn--sm" id="scan-close" aria-label="Close">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+  </div>
+
+  <div class="scanner__stage">
+    <video id="scan-video" playsinline muted></video>
+    <span class="scanner__reticle" aria-hidden="true"></span>
+  </div>
+
+  <p class="scanner__hint" id="scan-hint">Hold a QR code up to the camera.</p>
+
+  <div class="scanner__upload">
+    <input type="file" id="scan-file" accept="image/*" class="sr-only">
+    <label for="scan-file" class="btn btn--quiet btn--wide">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"></use></svg>
+      <span>Or scan from an image file</span>
+    </label>
+  </div>
+
+  <div class="scanner__result" id="scan-result" hidden>
+    <p class="scanner__text" id="scan-text"></p>
+    <div class="scanner__actions">
+      <a class="btn btn--primary" id="scan-open-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"></use></svg>
+        <span>Open link</span>
+      </a>
+      <button type="button" class="btn btn--primary" id="scan-use"><span>Use as my content</span></button>
+      <button type="button" class="btn" id="scan-copy"><span>Copy text</span></button>
+      <button type="button" class="btn" id="scan-again"><span>Scan again</span></button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/qrcode.js"></script>
+<script src="assets/js/decoder.js"></script>
+<script src="assets/js/zip.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
